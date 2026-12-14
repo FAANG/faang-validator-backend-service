@@ -157,7 +157,6 @@ class OntologyValidator:
             return self._cache[term_id]
 
         if not allow_fetch:
-            print(f"Warning: Term {term_id} not in cache and fetching disabled. This should have been pre-fetched.")
             return []
 
         try:
@@ -178,7 +177,8 @@ class OntologyValidator:
                 data = response.json()
                 docs = data.get("response", {}).get("docs", [])
 
-            if self.cache_enabled:
+            # This cache survives validation requests. Retry misses on the next upload.
+            if self.cache_enabled and docs:
                 self._cache[term_id] = docs
 
             return docs
@@ -207,7 +207,7 @@ class OntologyValidator:
                     data = await response.json()
                     docs = data.get("response", {}).get("docs", [])
 
-            if self.cache_enabled:
+            if self.cache_enabled and docs:
                 self._cache[term_id] = docs
 
             return term_id, docs

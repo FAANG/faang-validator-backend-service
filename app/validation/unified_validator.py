@@ -184,8 +184,7 @@ class UnifiedFAANGValidator:
             return
 
         # Use shared ontology validator
-        result = await self.shared_ontology_validator.batch_fetch_from_ols(list(term_ids))
-        self.shared_ontology_validator._cache.update(result)
+        await self.shared_ontology_validator.batch_fetch_from_ols(list(term_ids))
         print(f"Pre-fetch complete. Cache now contains {len(self.shared_ontology_validator._cache)} terms.")
 
     def prefetch_all_biosample_ids(self, data: Dict[str, List[Dict[str, Any]]]):

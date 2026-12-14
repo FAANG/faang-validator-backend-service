@@ -215,8 +215,10 @@ class FAANGOrganismSample(SampleCoreMetadata):
 
     @field_validator('breed')
     def validate_breed_consistency(cls, v, info):
-        values = info.data
-        breed_term = values.get('Breed Term Source ID') or values.get('breed_term_source_id')
+        # Pydantic omits a failed field. A genuinely missing ID has the default None.
+        if 'breed_term_source_id' not in info.data:
+            return v
+        breed_term = info.data['breed_term_source_id']
 
         # check if breed is provided without breed_term_source_id
         if v and v.strip() and not breed_term:
